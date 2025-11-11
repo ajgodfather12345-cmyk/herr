@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>For You — 💌</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1: #fffaf6;
+      --bg2: #f7f3ff;
+      --accent: #e9d6f2;
+      --rose: #f7dbe6;
+      --sand: #f6efe8;
+      --text: #5b4a4a;
+      --muted: rgba(91,74,74,0.6);
+      --glass: rgba(255,255,255,0.55);
+      --shadow: 0 8px 30px rgba(60,40,60,0.06);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:var(--text);
+      background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+      overflow:hidden;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* subtle centered card */
+    .stage{
+      position:relative;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:48px;
+    }
+
+    .card{
+      width:min(920px, 94%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.7));
+      border-radius:20px;
+      padding:48px;
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(6px) saturate(1.05);
+      position:relative;
+      overflow:visible;
+    }
+
+    header{
+      display:flex;
+      gap:24px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:8px;
+    }
+
+    .title{
+      display:flex;
+      flex-direction:column;
+    }
+    .title h1{
+      margin:0;
+      font-family: "Playfair Display", serif;
+      font-weight:600;
+      letter-spacing:0.4px;
+      font-size:30px;
+      color: #3f2f2f;
+    }
+    .title p{
+      margin:6px 0 0 0;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    /* music toggle */
+    .music-toggle{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      background:var(--glass);
+      border-radius:999px;
+      padding:8px 14px;
+      font-weight:600;
+      cursor:pointer;
+      box-shadow: 0 6px 18px rgba(30,20,40,0.05);
+      border:1px solid rgba(255,255,255,0.6);
+      transition:transform .18s ease, opacity .18s;
+    }
+    .music-toggle:active{ transform:scale(.98) }
+
+    /* central message area */
+    .center{
+      display:flex;
+      align-items:center;
+      gap:36px;
+      padding-top:18px;
+    }
+
+    .left{
+      flex:1;
+    }
+
+    .big-note{
+      font-family:"Playfair Display", serif;
+      font-size:38px;
+      margin:0 0 10px 0;
+      color:#4a3840;
+      letter-spacing:0.2px;
+      line-height:1.02;
+      opacity:0;
+      transform: translateY(12px) scale(.992);
+      animation: popIn 700ms ease forwards 600ms;
+    }
+
+    @keyframes popIn{
+      to { opacity:1; transform: translateY(0) scale(1); }
+    }
+
+    .small{
+      color:var(--muted);
+      margin:0 0 20px 0;
+    }
+
+    /* popups container */
+    .popups{
+      position:relative;
+      min-height:120px;
+    }
+
+    .note{
+      position:absolute;
+      left:0;
+      top:0;
+      transform-origin:center;
+      width:fit-content;
+      max-width:70%;
+      background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
+      border-radius:12px;
+      padding:14px 16px;
+      font-weight:600;
+      color:#4a3840;
+      box-shadow: 0 10px 30px rgba(70,40,80,0.06);
+      border:1px solid rgba(255,255,255,0.6);
+      opacity:0;
+      transform: translateY(18px) scale(.98) rotate(-1deg);
+    }
+
+    .note.s1{ left:12%; top:6%; }
+    .note.s2{ left:55%; top:18%; transform: translateY(12px) scale(.98) rotate(1deg); }
+    .note.s3{ left:18%; top:60%; transform: translateY(12px) scale(.98) rotate(-2deg); max-width:64%;}
+    .note.s4{ left:52%; top:64%; transform: translateY(20px) scale(.96) rotate(1deg); }
+
+    .note.show{
+      animation: floatIn 700ms cubic-bezier(.22,.9,.35,1) forwards;
+    }
+    @keyframes floatIn{
+      from {opacity:0; transform:translateY(22px) scale(.96) rotate(-2deg)}
+      to {opacity:1; transform:translateY(0) scale(1) rotate(0)}
+    }
+
+    /* final big message */
+    .final{
+      margin-top:26px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:flex-start;
+      opacity:0;
+      transform: translateY(10px) scale(.995);
+      transition:opacity .6s ease, transform .6s ease;
+    }
+    .final.show{
+      opacity:1;
+      transform: translateY(0) scale(1);
+    }
+    .final .badge{
+      font-family:"Playfair Display", serif;
+      font-size:20px;
+      padding:14px 20px;
+      border-radius:14px;
+      background: linear-gradient(90deg, rgba(233,214,242,0.7), rgba(247,219,230,0.7));
+      box-shadow: 0 8px 30px rgba(150,90,140,0.06);
+      border:1px solid rgba(255,255,255,0.6);
+      color:#4a2f3a;
+    }
+
+    /* right decorative */
+    .right{
+      width:260px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+    .ellipse{
+      width:160px;
+      height:160px;
+      border-radius:999px;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.9), rgba(255,255,255,0.6));
+      box-shadow: inset 0 -20px 50px rgba(233,214,242,0.35), 0 10px 30px rgba(200,160,190,0.06);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:"Playfair Display", serif;
+      font-size:22px;
+      color:#533644;
+      text-align:center;
+      padding:18px;
+    }
+
+    /* floating shapes (hearts/soft blurs) */
+    .particle{
+      position:absolute;
+      border-radius:18px;
+      filter: blur(6px);
+      opacity:.18;
+      transform: translate3d(0,0,0);
+      animation: drift 9s ease-in-out infinite;
+      pointer-events:none;
+    }
+    .p1{ width:220px; height:120px; left:-6%; top:6%; background: linear-gradient(90deg, rgba(233,214,242,0.9), rgba(247,219,230,0.9)); animation-duration:13s; }
+    .p2{ width:160px; height:90px; right:-6%; bottom:-2%; background: linear-gradient(90deg, rgba(246,239,232,0.95), rgba(233,214,242,0.9)); animation-duration:11s;}
+    .p3{ width:80px; height:80px; left:8%; bottom:4%; background: linear-gradient(180deg, rgba(247,219,230,0.95), rgba(233,214,242,0.95)); animation-duration:12s; }
+
+    @keyframes drift{
+      0%{ transform: translateY(0) translateX(0) rotate(0) }
+      50%{ transform: translateY(-18px) translateX(8px) rotate(3deg) }
+      100%{ transform: translateY(0) translateX(0) rotate(0) }
+    }
+
+    /* footer / small credits */
+    .meta{
+      margin-top:18px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    /* responsive */
+    @media (max-width:780px){
+      .center{flex-direction:column}
+      .right{display:none}
+      .popups{min-height:160px}
+      .card{padding:28px}
+      .big-note{font-size:28px}
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="card" role="main" aria-label="A small letter for her">
+      <header>
+        <div class="title" aria-hidden="true">
+          <h1>just a little surprise</h1>
+          <p>— made with ♥, only for you</p>
+        </div>
+
+        <button id="musicBtn" class="music-toggle" title="Turn on music (tap)"><span id="musicIcon">🔈</span> <span id="musicLabel">Turn on music</span></button>
+      </header>
+
+      <div class="center">
+        <div class="left">
+          <h2 class="big-note">Hey beautiful — this is for you.</h2>
+          <p class="small">I made something to brighten your day. There are a few notes that will pop up — read them slowly, and when you're ready, tap the music button 💫</p>
+
+          <div class="popups" id="popups" aria-live="polite">
+            <div class="note s1" id="n1">You're incredible — always.</div>
+            <div class="note s2" id="n2">You light up little things in big ways.</div>
+            <div class="note s3" id="n3">chijji khaoge????.</div>
+            <div class="note s4" id="n4">Always remember— you're so loved.</div>
+          </div>
+
+          <div class="final" id="final">
+            <div class="badge">Your aausssiii 💖</div>
+            <div style="color:var(--muted); font-size:13px; margin-left:10px;">(a little message from me)</div>
+          </div>
+
+          <div class="meta">Open this on desktop for the best smooth animations. No photos — only feelings.</div>
+        </div>
+
+        <div class="right" aria-hidden="true">
+          <div class="ellipse">soft pastel.<br/>classy & calm</div>
+        </div>
+      </div>
+
+      <!-- floating particles -->
+      <div class="particle p1" aria-hidden="true"></div>
+      <div class="particle p2" aria-hidden="true"></div>
+      <div class="particle p3" aria-hidden="true"></div>
+
+      <!-- Hidden YouTube iframe (we use the iframe API to control audio: autoplay muted on load, then unmute on demand) -->
+      <div id="player-wrap" style="position:absolute; left:-9999px; top:-9999px; width:1px; height:1px; overflow:hidden;">
+        <div id="yt-player"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- YouTube IFrame API -->
+  <script>
+    // Video ID from your link: eW8nVHIrNmQ
+    // We'll embed youtube.com embed and autoplay muted; later user can unmute.
+    const VIDEO_ID = "eW8nVHIrNmQ";
+
+    // Create YouTube player via API
+    let player;
+    function onYouTubeIframeAPIReady(){
+      player = new YT.Player('yt-player', {
+        height: '1',
+        width: '1',
+        videoId: VIDEO_ID,
+        playerVars: {
+          autoplay: 1,
+          controls: 0,
+          showinfo: 0,
+          rel: 0,
+          disablekb: 1,
+          modestbranding: 1,
+          loop: 1,
+          playlist: VIDEO_ID,
+          playsinline: 1
+        },
+        events: {
+          'onReady': onPlayerReady
+        }
+      });
+    }
+
+    function onPlayerReady(event){
+      // Start muted (most browsers allow autoplay if muted)
+      try{
+        player.mute();
+        player.setVolume(60);
+        player.playVideo();
+      }catch(e){
+        // ignore
+      }
+    }
+
+    // Load IFrame API script async
+    (function loadYT(){
+      var tag = document.createElement('script');
+      tag.src = "https://music.youtube.com/watch?v=eW8nVHIrNmQ&list=RDAMVMeW8nVHIrNmQ";
+      var firstScriptTag = document.getElementsByTagName('script')[0];
+      firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+    })();
+
+    // Music toggle UI
+    const musicBtn = document.getElementById('musicBtn');
+    const musicIcon = document.getElementById('musicIcon');
+    const musicLabel = document.getElementById('musicLabel');
+
+    let musicOn = false; // means audible
+    musicBtn.addEventListener('click', () => {
+      if (!player){
+        // API not ready yet; try to play via small trick: open youtube in new tab fallback
+        window.open(`https://music.youtube.com/watch?v=eW8nVHIrNmQ&list=RDAMVMeW8nVHIrNmQ`, '_blank');
+        return;
+      }
+      if (!musicOn){
+        // unmute & play
+        try{
+          player.unMute();
+          player.playVideo();
+          player.setVolume(60);
+        }catch(e){
+          console.warn(e);
+        }
+        musicIcon.textContent = "🔊";
+        musicLabel.textContent = "Music on";
+        musicOn = true;
+      } else {
+        try{
+          player.mute();
+        }catch(e){}
+        musicIcon.textContent = "🔈";
+        musicLabel.textContent = "Turn on music";
+        musicOn = false;
+      }
+    });
+
+    /* Sequence the popups */
+    const messages = [
+      { el: document.getElementById('n1'), delay: 800 },
+      { el: document.getElementById('n2'), delay: 2600 },
+      { el: document.getElementById('n3'), delay: 4600 },
+      { el: document.getElementById('n4'), delay: 6600 },
+    ];
+
+    // show each note with a gentle timeout, then hide later
+    messages.forEach((m, i) => {
+      setTimeout(() => {
+        m.el.classList.add('show');
+        // subtle pulse
+        m.el.animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-6px) scale(1.02)' }, { transform: 'translateY(0) scale(1)'}], { duration: 2000, iterations: 1, easing:'ease-in-out' });
+
+        // hide after some time (except keep the last ones)
+        setTimeout(()=> {
+          if (i < messages.length - 1) m.el.style.opacity = '0.01';
+        }, 3800);
+      }, m.delay);
+    });
+
+    // Finally reveal the main "Your aausssiii" after all notes
+    setTimeout(()=>{
+      document.getElementById('final').classList.add('show');
+      // a tiny celebratory pulse
+      const b = document.querySelector('.badge');
+      b.animate([{ transform:'scale(.98)' }, { transform:'scale(1.04)' }, { transform:'scale(1)' }], { duration:900, easing:'cubic-bezier(.22,.9,.35,1)'});
+    }, 8800);
+
+    // small accessibility hint: pressing M toggles music
+    document.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'm') musicBtn.click();
+    });
+
+    // if iframe refuses to play (some browsers), include a subtle note
+    setTimeout(() => {
+      if (!player || player.getPlayerState && player.getPlayerState() === -1) {
+        // nothing to do explicitly — UI fallback is open link
+      }
+    }, 4000);
+  </script>
+</body>
+</html>
